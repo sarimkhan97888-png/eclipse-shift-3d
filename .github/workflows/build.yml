@@ -22,7 +22,7 @@ jobs:
       - name: Generate Heavy 3D Assets, PBR Textures & Audio
         run: |
           set -e
-          sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin zip apktool
+          sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin zip
           rsvg-convert -w 512 -h 512 assets/app_icon.svg -o assets/app_icon.png
           python3 generate_heavy_assets.py
           du -sh assets/
@@ -62,22 +62,19 @@ jobs:
           unzip -q -o /tmp/templates.tpz -d /tmp/godot_templates
           find /tmp/godot_templates -type f -exec mv -f {} "$TARGET_TPL/" \;
 
-      - name: Export, Unpack PCK into Assets, Patch Name & Icon
+      - name: Export, Unpack PCK into APK Assets & Sign
         run: |
           set -e
-          mkdir -p build
+          mkdir -p build/pkg_root
           godot --headless --import --quit
           godot --headless --verbose --export-pack "Android" build/main.pck
-          apktool d -f "$HOME/.local/share/godot/export_templates/4.3.stable/android_debug.apk" -o build/decoded
-          mkdir -p build/decoded/assets
-          python3 unpack_pck.py build/main.pck build/decoded/assets
-          sed -i 's/android:label="[^"]*"/android:label="Eclipse Shift"/g' build/decoded/AndroidManifest.xml
-          if [ -f build/decoded/res/values/strings.xml ]; then
-            sed -i 's|<string name="godot_project_name_string">.*</string>|<string name="godot_project_name_string">Eclipse Shift</string>|g' build/decoded/res/values/strings.xml
-          fi
-          find build/decoded/res -name "icon*.png" -exec cp assets/app_icon.png {} \;
-          apktool b build/decoded -o build/unaligned.apk
-          "$ANDROID_HOME/build-tools/34.0.0/zipalign" -p -f 4 build/unaligned.apk build/aligned.apk
+          python3 unpack_pck.py build/main.pck build/pkg_root
+          cp "$HOME/.local/share/godot/export_templates/4.3.stable/android_debug.apk" build/temp.apk
+          zip -d build/temp.apk "META-INF/*" || true
+          mkdir -p build/assets_stage/assets
+          cp -r build/pkg_root/* build/assets_stage/assets/
+          (cd build/assets_stage && zip -0 -r ../temp.apk assets/)
+          "$ANDROID_HOME/build-tools/34.0.0/zipalign" -p -f 4 build/temp.apk build/aligned.apk
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out build/unrealia.apk build/aligned.apk
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify build/unrealia.apk
           ls -lh build/unrealia.apk
