@@ -66,15 +66,8 @@ jobs:
         run: |
           set -e
           mkdir -p "$HOME/.config/godot"
-          cat << 'CFG' > "$HOME/.config/godot/editor_settings-4.3.cfg"
-          [general]
-
-          export/android/android_sdk_path = "/home/runner/Android/Sdk"
-          export/android/debug_keystore = "/home/runner/.android/debug.keystore"
-          export/android/debug_keystore_user = "androiddebugkey"
-          export/android/debug_keystore_pass = "android"
-          export/android/force_system_user_dir = false
-          CFG
+          printf '[general]\n\nexport/android/android_sdk_path = "/home/runner/Android/Sdk"\nexport/android/debug_keystore = "/home/runner/.android/debug.keystore"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\nexport/android/force_system_user_dir = false\n' > "$HOME/.config/godot/editor_settings-4.3.cfg"
+          cat "$HOME/.config/godot/editor_settings-4.3.cfg"
 
       - name: Export Android APK
         run: |
