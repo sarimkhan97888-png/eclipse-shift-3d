@@ -79,7 +79,7 @@ jobs:
         run: |
           set -e
           mkdir -p build
-          godot --headless --import
+          godot --headless --import --quit
           godot --headless --verbose --export-debug "Android" build/unrealia.apk
           ls -lh build/unrealia.apk
 
