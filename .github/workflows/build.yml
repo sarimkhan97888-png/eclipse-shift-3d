@@ -65,7 +65,7 @@ jobs:
           set -e
           mkdir -p "$HOME/.config/godot"
           printf '%s\n' \
-            '[editors/android]' \
+            '[export/android]' \
             'android_sdk_path="/home/runner/Android/Sdk"' \
             'debug_keystore="/home/runner/.android/debug.keystore"' \
             'debug_keystore_user="androiddebugkey"' \
